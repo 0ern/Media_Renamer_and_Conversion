@@ -79,7 +79,6 @@ Note: Photos or videos inside sub-folders will also be processed automatically.
 ## 🤝 Credits
 
 [This project](https://github.com/0ern/Media_Renamer_and_Conversion) relies on the following amazing open-source resources:
-https://exiftool.org/
 * [ExifTool](https://exiftool.org/) — Command-line application for reading, writing and editing meta information.
 * [FFmpeg](https://ffmpeg.org/) — The ultimate multimedia framework.
 * [yt-dlp FFmpeg Builds](https://github.com/yt-dlp/FFmpeg-Builds) — For providing high-speed, reliable CDN release mirrors for the FFmpeg Windows binaries.
