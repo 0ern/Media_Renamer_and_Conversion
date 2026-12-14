@@ -13,6 +13,7 @@ goto :EXIFTOOL_PRESENT
 powershell -NoProfile -Command " Write-Host '[ERROR] ExifTool is not installed or is incomplete!' -ForegroundColor Red; Write-Host 'Download the latest .zip version for Windows 64-bit version from the official website: https://exiftool.org/' -ForegroundColor Red; Write-Host 'Extract the package and make sure that ‘exiftool.exe’ file and ‘exiftool_files’ folder are present inside the ‘data’ folder, that you have to create new in the same location as this .bat script.' -ForegroundColor Red"
 echo.
 pause
+exit /b
 
 :EXIFTOOL_PRESENT
 
@@ -27,7 +28,7 @@ data\exiftool.exe -r -i data -d "%%Y_%%m_%%d_%%H_%%M_%%S" ^
   "-filename<IMG_${FileModifyDate}%%-c.%%e" ^
   "-filename<IMG_${CreateDate}%%-c.%%e" ^
   "-filename<IMG_${DateTimeOriginal}%%-c.%%e" ^
-  -ext jpg -ext jpeg -ext png -ext heic -ext dng -ext cr2 -ext nef * 2>nul
+  -ext jpg -ext jpeg -ext png -ext heic -ext heif -ext webp -ext dng -ext cr2 -ext nef -ext arw -ext raf -ext rw2 -ext orf * 2>nul
 
 echo.
 
@@ -38,7 +39,7 @@ data\exiftool.exe -r -i data -d "%%Y_%%m_%%d_%%H_%%M_%%S" ^
   "-filename<VID_${MediaCreateDate}%%-c.%%e" ^
   "-filename<VID_${CreationDate}%%-c.%%e" ^
   "-filename<VID_${CreateDate}%%-c.%%e" ^
-  -ext mp4 -ext mov -ext avi -ext mkv -ext m4v * 2>nul | powershell -NoProfile -Command "$input -replace 'image files', 'video files'"
+  -ext mp4 -ext mov -ext avi -ext mkv -ext m4v -ext 3gp -ext mts -ext m2ts * 2>nul | powershell -NoProfile -Command "$input -replace 'image files', 'video files'"
 
 :: 1. Create the output folder if it does not exist
 if not exist "data" mkdir "data"
@@ -88,40 +89,40 @@ echo.
 setlocal enabledelayedexpansion
 set "TOTAL_FILES=0"
 set "CURRENT_FILE=0"
-for /r %%f in (*.heic) do (
+for /r %%f in (*.heic *.webp *.heif *.avif *.bmp *.tif *.tiff *.tga) do (
   set "CHECK_DIR=%%~dpf"
   call :COUNT_ONE_FILE
 )
-for /r %%f in (*.mov) do (
+for /r %%f in (*.mov *.m4v *.3gp *.avi *.mkv *.webm *.flv *.wmv) do (
   set "CHECK_DIR=%%~dpf"
   call :COUNT_ONE_FILE
 )
 
 if !TOTAL_FILES! EQU 0 (
   echo.
-  echo No .heic or .mov files found to convert.
+  echo No files found to convert.
   ::echo.
   goto :AFTER_HELPERS
 )
 
 :: 4. Start processing specific allowed extensions only (.heic and .mov)
 echo Image conversion...
-for /r %%f in (*.heic) do (
+for /r %%f in (*.heic *.webp *.heif *.avif *.bmp *.tif *.tiff *.tga) do (
   set "CHECK_DIR=%%~dpf"
   set "SRC=%%f"
   set "SRC_NAME=%%~nxf"
   set "DST=%%~dpnf.png"
-  call :CONVERT_ONE_HEIC
+  call :CONVERT_ONE_IMG_TO_PNG
 )
 
 echo.
 echo Video conversion...
-for /r %%f in (*.mov) do (
+for /r %%f in (*.mov *.m4v *.3gp *.avi *.mkv *.webm *.flv *.wmv) do (
   set "CHECK_DIR=%%~dpf"
   set "SRC=%%f"
   set "SRC_NAME=%%~nxf"
   set "DST=%%~dpnf.mp4"
-  call :CONVERT_ONE_MOV
+  call :CONVERT_ONE_VID_TO_MP4
 )
 
 goto :AFTER_HELPERS
@@ -131,13 +132,13 @@ echo "%CHECK_DIR%" | find /i "\data\" >nul
 if errorlevel 1 set /a TOTAL_FILES+=1
 exit /b
 
-:CONVERT_ONE_HEIC
+:CONVERT_ONE_IMG_TO_PNG
 echo "%CHECK_DIR%" | find /i "\data\" >nul
 if not errorlevel 1 exit /b
 set /a CURRENT_FILE+=1
 call :MAKE_REL
 if not exist "%DST%" (
-  echo [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .png
+  echo Image [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .png
   "data\ffmpeg.exe" -y -hide_banner -loglevel error -i "%SRC%" -q:v 1 "%DST%"
   if exist "%DST%" del /f /q "%SRC%"
 ) else (
@@ -145,13 +146,13 @@ if not exist "%DST%" (
 )
 exit /b
 
-:CONVERT_ONE_MOV
+:CONVERT_ONE_VID_TO_MP4
 echo "%CHECK_DIR%" | find /i "\data\" >nul
 if not errorlevel 1 exit /b
 set /a CURRENT_FILE+=1
 call :MAKE_REL
 if not exist "%DST%" (
-  echo [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .mp4
+  echo Video [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .mp4
   "data\ffmpeg.exe" -y -hide_banner -loglevel error -i "%SRC%" -c:v copy -c:a copy "%DST%"
   if exist "%DST%" del /f /q "%SRC%"
 ) else (
