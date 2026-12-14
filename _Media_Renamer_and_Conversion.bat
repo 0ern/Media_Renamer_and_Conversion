@@ -138,7 +138,7 @@ if not errorlevel 1 exit /b
 set /a CURRENT_FILE+=1
 call :MAKE_REL
 if not exist "%DST%" (
-  echo Image [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .png
+  echo [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .png
   "data\ffmpeg.exe" -y -hide_banner -loglevel error -i "%SRC%" -q:v 1 "%DST%"
   if exist "%DST%" del /f /q "%SRC%"
 ) else (
@@ -152,7 +152,7 @@ if not errorlevel 1 exit /b
 set /a CURRENT_FILE+=1
 call :MAKE_REL
 if not exist "%DST%" (
-  echo Video [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .mp4
+  echo [%CURRENT_FILE%/%TOTAL_FILES%] "%REL_PATH%" -^> .mp4
   "data\ffmpeg.exe" -y -hide_banner -loglevel error -i "%SRC%" -c:v copy -c:a copy "%DST%"
   if exist "%DST%" del /f /q "%SRC%"
 ) else (
